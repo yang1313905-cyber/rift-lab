@@ -1,4 +1,4 @@
-const cacheName='rift-lab-ecb922f93690'
+const cacheName='rift-lab-86e32d924972'
 const root=new URL('./',self.location.href).href
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const c=await caches.open(cacheName)
