@@ -1,0 +1,34 @@
+name: Arena and leaderboard mirror
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: rift-pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: snapshot
+        run: node .github/scripts/snapshot.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.snapshot.outputs.deploy == 'true'
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: publish
+        if: steps.snapshot.outputs.deploy == 'true'
